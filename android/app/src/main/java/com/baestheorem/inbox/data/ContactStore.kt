@@ -117,6 +117,14 @@ object ContactStore {
         )
     }
 
+    /** Forget every contact: they belong to the account that signed out or was switched away. */
+    @Synchronized
+    fun clear() {
+        store = Store()
+        refreshedAt = 0L
+        save()
+    }
+
     fun noteSent(recipients: List<Recipient>) {
         val now = System.currentTimeMillis() / 1000
         for (r in recipients) if (isEmailAddress(r.email)) upsert(r.name, r.email, now)

@@ -141,9 +141,16 @@ fun computeReplyPresets(from: String, replyTo: String, to: String, cc: String, m
  * "> " lines), as Gmail does. A person added to the recipients can then read what the
  * reply is about. The phone sends plain text, so the quote is plain text.
  */
-fun quotedReplyText(body: String, sender: String, email: String, date: String, text: String): String {
+fun quotedReplyText(body: String, sender: String, email: String, date: String, text: String): String =
+    withQuote(body, replyQuote(sender, email, date, text))
+
+/** The quote alone: the attribution line, then the answered text as "> " lines. */
+fun replyQuote(sender: String, email: String, date: String, text: String): String {
     val who = if (sender.isEmpty() || sender == email) email else "$sender <$email>"
     val attr = if (date.isEmpty()) "$who wrote:" else "On $date, $who wrote:"
     val lines = text.replace("\r\n", "\n").trim().split("\n").joinToString("\n") { "> $it" }
-    return "$body\n\n$attr\n$lines"
+    return "$attr\n$lines"
 }
+
+/** [body] with [quote] below it. A draft saved with no quote sends its body alone. */
+fun withQuote(body: String, quote: String): String = if (quote.isEmpty()) body else "$body\n\n$quote"
